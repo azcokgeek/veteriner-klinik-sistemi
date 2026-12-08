@@ -1,5 +1,14 @@
 # Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
+**Öğrenci Numarası:** B211200015
+
+**Adı Soyadı:** Selim Efiloğlu
+
+**Ders Grubu:** WEB PROGRAMLAMA 1. Öğretim A Grubu
+
+**GitHub:** https://github.com/azcokgeek/veteriner-klinik-sistemi
+
+---
 ## Proje Hakkında
 
 Bu proje, veteriner kliniklerinin hizmetlerini,
