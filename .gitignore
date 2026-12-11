@@ -1,0 +1,18 @@
+# Build çıktıları
+bin/
+obj/
+
+# Visual Studio ve VS Code
+.vs/
+.vscode/
+
+# Kullanıcıya özel dosyalar
+*.user
+*.suo
+
+# NuGet
+*.nupkg
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
