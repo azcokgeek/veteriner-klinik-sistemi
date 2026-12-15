@@ -1,37 +1,37 @@
+
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using veteriner_klinik_sistemi.Data;
 using veteriner_klinik_sistemi.Models.Entities;
+using veteriner_klinik_sistemi.Services.Interfaces;
 
 namespace veteriner_klinik_sistemi.Controllers;
 
 [Authorize]
 public class PetController : Controller
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IPetService _petService;
 
-    public PetController(ApplicationDbContext context)
+    public PetController(IPetService petService)
     {
-        _context = context;
+        _petService = petService;
     }
 
-    // Üyeler yalnızca kendi hayvanlarını görür.
-    // Veteriner ve Admin tüm hayvanları görebilir.
     public async Task<IActionResult> Index()
     {
-        var petsQuery = _context.Pets
-            .Include(p => p.Owner)
-            .AsQueryable();
+        string? ownerId = null;
 
         if (User.IsInRole("Member"))
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            petsQuery = petsQuery.Where(p => p.OwnerId == userId);
+            ownerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        }
+        else if (!User.IsInRole("Admin") &&
+                 !User.IsInRole("Veterinarian"))
+        {
+            return Forbid();
         }
 
-        var pets = await petsQuery.ToListAsync();
+        var pets = await _petService.GetAllAsync(ownerId);
 
         return View(pets);
     }
@@ -39,6 +39,9 @@ public class PetController : Controller
     [HttpGet]
     public IActionResult Create()
     {
+        if (!User.IsInRole("Member") && !User.IsInRole("Admin"))
+            return Forbid();
+
         return View();
     }
 
@@ -46,7 +49,9 @@ public class PetController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Pet pet)
     {
-        // Sahiplik bilgisi kullanıcıdan değil, oturumdan alınır.
+        if (!User.IsInRole("Member") && !User.IsInRole("Admin"))
+            return Forbid();
+
         pet.OwnerId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
         pet.Owner = null!;
 
@@ -54,12 +59,9 @@ public class PetController : Controller
         ModelState.Remove(nameof(Pet.Owner));
 
         if (!ModelState.IsValid)
-        {
             return View(pet);
-        }
 
-        _context.Pets.Add(pet);
-        await _context.SaveChangesAsync();
+        await _petService.CreateAsync(pet);
 
         return RedirectToAction(nameof(Index));
     }
@@ -67,9 +69,7 @@ public class PetController : Controller
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
-        var pet = await _context.Pets
-            .Include(p => p.Owner)
-            .FirstOrDefaultAsync(p => p.Id == id);
+        var pet = await _petService.GetByIdAsync(id);
 
         if (pet == null)
             return NotFound();
@@ -83,7 +83,7 @@ public class PetController : Controller
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
-        var pet = await _context.Pets.FindAsync(id);
+        var pet = await _petService.GetByIdAsync(id);
 
         if (pet == null)
             return NotFound();
@@ -101,12 +101,12 @@ public class PetController : Controller
         if (id != updatedPet.Id)
             return BadRequest();
 
-        var pet = await _context.Pets.FindAsync(id);
+        var existingPet = await _petService.GetByIdAsync(id);
 
-        if (pet == null)
+        if (existingPet == null)
             return NotFound();
 
-        if (!CanManagePet(pet))
+        if (!CanManagePet(existingPet))
             return Forbid();
 
         ModelState.Remove(nameof(Pet.Owner));
@@ -115,14 +115,7 @@ public class PetController : Controller
         if (!ModelState.IsValid)
             return View(updatedPet);
 
-        pet.Name = updatedPet.Name;
-        pet.Species = updatedPet.Species;
-        pet.Breed = updatedPet.Breed;
-        pet.BirthDate = updatedPet.BirthDate;
-        pet.Gender = updatedPet.Gender;
-        pet.Notes = updatedPet.Notes;
-
-        await _context.SaveChangesAsync();
+        await _petService.UpdateAsync(id, updatedPet);
 
         return RedirectToAction(nameof(Index));
     }
@@ -130,9 +123,7 @@ public class PetController : Controller
     [HttpGet]
     public async Task<IActionResult> Delete(int id)
     {
-        var pet = await _context.Pets
-            .Include(p => p.Owner)
-            .FirstOrDefaultAsync(p => p.Id == id);
+        var pet = await _petService.GetByIdAsync(id);
 
         if (pet == null)
             return NotFound();
@@ -147,7 +138,7 @@ public class PetController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var pet = await _context.Pets.FindAsync(id);
+        var pet = await _petService.GetByIdAsync(id);
 
         if (pet == null)
             return NotFound();
@@ -155,8 +146,7 @@ public class PetController : Controller
         if (!CanManagePet(pet))
             return Forbid();
 
-        _context.Pets.Remove(pet);
-        await _context.SaveChangesAsync();
+        await _petService.DeleteAsync(id);
 
         return RedirectToAction(nameof(Index));
     }
@@ -165,7 +155,8 @@ public class PetController : Controller
     {
         return User.IsInRole("Admin")
             || User.IsInRole("Veterinarian")
-            || pet.OwnerId == User.FindFirstValue(ClaimTypes.NameIdentifier);
+            || (User.IsInRole("Member")
+                && pet.OwnerId == User.FindFirstValue(ClaimTypes.NameIdentifier));
     }
 
     private bool CanManagePet(Pet pet)

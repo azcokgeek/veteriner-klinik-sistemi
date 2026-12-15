@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using veteriner_klinik_sistemi.Data;
 using veteriner_klinik_sistemi.Models.Identity;
+using veteriner_klinik_sistemi.Services;
+using veteriner_klinik_sistemi.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +27,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddDefaultTokenProviders();
 
 builder.Services.AddAuthorization();
+builder.Services.AddScoped<IPetService, PetService>();
 
 var app = builder.Build();
 
@@ -58,6 +61,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapControllers();
 
 app.MapControllerRoute(
     name: "default",

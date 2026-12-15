@@ -16,3 +16,6 @@ obj/
 # İşletim sistemi
 .DS_Store
 Thumbs.db
+
+# API test dosyası (oturum çerezi içerir)
+PetsApi.http
