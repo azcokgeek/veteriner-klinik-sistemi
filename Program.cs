@@ -4,6 +4,8 @@ using veteriner_klinik_sistemi.Data;
 using veteriner_klinik_sistemi.Models.Identity;
 using veteriner_klinik_sistemi.Services;
 using veteriner_klinik_sistemi.Services.Interfaces;
+using ModelContextProtocol.AspNetCore;
+using veteriner_klinik_sistemi.Tools;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +31,15 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<IPetService, PetService>();
 
+builder.Services
+    .AddMcpServer()
+    .WithHttpTransport(options =>
+    {
+        options.SessionMode = HttpServerSessionMode.Stateless;
+    })
+    .AddAuthorizationFilters()
+    .WithTools<PetMcpTools>();
+    
 var app = builder.Build();
 
 // Rolleri oluştur.
@@ -68,5 +79,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapMcp("/mcp").RequireAuthorization();
 
 app.Run();
