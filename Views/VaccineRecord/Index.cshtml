@@ -1,0 +1,54 @@
+@model IEnumerable<veteriner_klinik_sistemi.Models.Entities.VaccineRecord>
+@using veteriner_klinik_sistemi.Models.Entities
+@{
+    var pet = (Pet)ViewBag.Pet;
+    ViewData["Title"] = "Vaccination Records";
+}
+
+<h2>Vaccination Records - @pet.Name</h2>
+
+@if (User.IsInRole("Admin") || User.IsInRole("Veterinarian"))
+{
+    <a asp-action="Create" asp-route-petId="@pet.Id" class="btn btn-primary mb-3">Add Vaccine Record</a>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No vaccination records found for this pet.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Vaccine</th>
+                <th>Application Date</th>
+                <th>Next Dose</th>
+                <th>Notes</th>
+                @if (User.IsInRole("Admin") || User.IsInRole("Veterinarian")) { <th>Actions</th> }
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var record in Model)
+        {
+            <tr>
+                <td>@record.VaccineName</td>
+                <td>@record.ApplicationDate.ToString("dd.MM.yyyy")</td>
+                <td>@record.NextDoseDate?.ToString("dd.MM.yyyy")</td>
+                <td>@record.Notes</td>
+                @if (User.IsInRole("Admin") || User.IsInRole("Veterinarian"))
+                {
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@record.Id" class="btn btn-sm btn-warning">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@record.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this vaccine record?');">Delete</button>
+                        </form>
+                    </td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<a asp-controller="Pet" asp-action="Details" asp-route-id="@pet.Id" class="btn btn-secondary">Back to Pet</a>

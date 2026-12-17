@@ -39,3 +39,8 @@
     <a asp-action="Edit" asp-route-id="@Model.Id"
        class="btn btn-warning">Edit</a>
 }
+
+<a asp-controller="VaccineRecord"
+   asp-action="Index"
+   asp-route-petId="@Model.Id"
+   class="btn btn-info">Vaccination Records</a>

@@ -1,0 +1,39 @@
+İLK ADMIN HESABINI TANIMLAMA
+
+1. Uygulamada normal kayıt ekranından kendi hesabınızı oluşturun.
+2. Visual Studio Code terminalinde SQL Server LocalDB'ye bağlanın veya SQL Server Object Explorer kullanın.
+3. VeterinaryClinicDb veritabanında aşağıdaki sorguyu çalıştırın.
+4. E-posta adresini kendi kayıtlı hesabınızın e-posta adresiyle değiştirin.
+
+DECLARE @UserId NVARCHAR(450);
+DECLARE @AdminRoleId NVARCHAR(450);
+
+SELECT @UserId = Id
+FROM dbo.AspNetUsers
+WHERE Email = N'BURAYA_KENDI_EPOSTA_ADRESINIZI_YAZIN';
+
+SELECT @AdminRoleId = Id
+FROM dbo.AspNetRoles
+WHERE Name = N'Admin';
+
+IF @UserId IS NULL
+    THROW 50001, 'Belirtilen e-posta ile kullanıcı bulunamadı.', 1;
+
+IF @AdminRoleId IS NULL
+    THROW 50002, 'Admin rolü bulunamadı. Uygulamayı en az bir kez çalıştırın.', 1;
+
+IF NOT EXISTS (
+    SELECT 1 FROM dbo.AspNetUserRoles
+    WHERE UserId = @UserId AND RoleId = @AdminRoleId
+)
+BEGIN
+    INSERT INTO dbo.AspNetUserRoles (UserId, RoleId)
+    VALUES (@UserId, @AdminRoleId);
+END
+
+Ardından uygulamadan çıkış yapıp tekrar giriş yapın. Menüde Veteriner Yönetimi ve Hizmet Yönetimi bağlantıları görünmelidir.
+
+GÜVENLİK:
+- Bu sorguyu yalnızca kendi hesabınız için ve yerel geliştirme veritabanında çalıştırın.
+- Admin rolünü herkese veren bir kayıt/arayüz eklemeyin.
+- Veteriner oluşturma ekranı yeni Identity hesabı oluşturur. Veterinere geçici şifreyi güvenli yoldan iletin.

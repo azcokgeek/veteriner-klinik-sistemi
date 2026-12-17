@@ -1,0 +1,17 @@
+@model veteriner_klinik_sistemi.ViewModels.CreateVeterinarianViewModel
+@{
+    ViewData["Title"] = "Add Veterinarian";
+}
+<h1>Add New Veterinarian</h1>
+<p class="text-muted">This creates a new user account and assigns the Veterinarian role.</p>
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" type="password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Specialization" class="form-label"></label><input asp-for="Specialization" class="form-control" /><span asp-validation-for="Specialization" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="Biography" class="form-label"></label><textarea asp-for="Biography" class="form-control" rows="3"></textarea><span asp-validation-for="Biography" class="text-danger"></span></div>
+    <button type="submit" class="btn btn-primary">Create Veterinarian</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
