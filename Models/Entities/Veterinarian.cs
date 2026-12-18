@@ -18,4 +18,7 @@ public class Veterinarian
     public string UserId { get; set; } = string.Empty;
 
     public ApplicationUser User { get; set; } = null!;
+
+    public ICollection<VeterinarianWorkingHour> WorkingHours { get; set; }
+    = new List<VeterinarianWorkingHour>();
 }

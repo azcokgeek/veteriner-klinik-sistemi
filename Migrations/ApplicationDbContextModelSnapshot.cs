@@ -302,6 +302,34 @@ namespace veteriner_klinik_sistemi.Migrations
                     b.ToTable("Veterinarians");
                 });
 
+            modelBuilder.Entity("veteriner_klinik_sistemi.Models.Entities.VeterinarianWorkingHour", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<TimeSpan>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan>("StartTime")
+                        .HasColumnType("time");
+
+                    b.Property<int>("VeterinarianId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeterinarianId", "DayOfWeek")
+                        .IsUnique();
+
+                    b.ToTable("VeterinarianWorkingHours");
+                });
+
             modelBuilder.Entity("veteriner_klinik_sistemi.Models.Entities.VeterinaryService", b =>
                 {
                     b.Property<int>("Id")
@@ -509,6 +537,22 @@ namespace veteriner_klinik_sistemi.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("veteriner_klinik_sistemi.Models.Entities.VeterinarianWorkingHour", b =>
+                {
+                    b.HasOne("veteriner_klinik_sistemi.Models.Entities.Veterinarian", "Veterinarian")
+                        .WithMany("WorkingHours")
+                        .HasForeignKey("VeterinarianId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Veterinarian");
+                });
+
+            modelBuilder.Entity("veteriner_klinik_sistemi.Models.Entities.Veterinarian", b =>
+                {
+                    b.Navigation("WorkingHours");
                 });
 
             modelBuilder.Entity("veteriner_klinik_sistemi.Models.Entities.VeterinaryService", b =>

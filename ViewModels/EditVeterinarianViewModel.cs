@@ -21,4 +21,6 @@ public class EditVeterinarianViewModel
     [StringLength(500)]
     [Display(Name = "Biography")]
     public string? Biography { get; set; }
+
+    public List<WorkingHourInputViewModel> WorkingHours { get; set; } = new();
 }

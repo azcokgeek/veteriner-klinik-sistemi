@@ -18,6 +18,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<VeterinaryService> VeterinaryServices => Set<VeterinaryService>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<VaccineRecord> VaccineRecords => Set<VaccineRecord>();
+    public DbSet<VeterinarianWorkingHour> VeterinarianWorkingHours
+    => Set<VeterinarianWorkingHour>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -66,5 +68,15 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<VeterinaryService>()
             .Property(s => s.Price)
             .HasPrecision(10, 2);
+
+        builder.Entity<VeterinarianWorkingHour>()
+        .HasOne(w => w.Veterinarian)
+        .WithMany(v => v.WorkingHours)
+        .HasForeignKey(w => w.VeterinarianId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<VeterinarianWorkingHour>()
+        .HasIndex(w => new { w.VeterinarianId, w.DayOfWeek })
+        .IsUnique();
     }
 }

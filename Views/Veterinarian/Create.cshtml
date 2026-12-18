@@ -1,17 +1,85 @@
 @model veteriner_klinik_sistemi.ViewModels.CreateVeterinarianViewModel
+
 @{
     ViewData["Title"] = "Add Veterinarian";
+    var days = Enum.GetValues<DayOfWeek>();
 }
+
 <h1>Add New Veterinarian</h1>
 <p class="text-muted">This creates a new user account and assigns the Veterinarian role.</p>
+
 <form asp-action="Create" method="post">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="mb-3"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
-    <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
-    <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" type="password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span></div>
-    <div class="mb-3"><label asp-for="Specialization" class="form-label"></label><input asp-for="Specialization" class="form-control" /><span asp-validation-for="Specialization" class="text-danger"></span></div>
-    <div class="mb-3"><label asp-for="Biography" class="form-label"></label><textarea asp-for="Biography" class="form-control" rows="3"></textarea><span asp-validation-for="Biography" class="text-danger"></span></div>
-    <button type="submit" class="btn btn-primary">Create Veterinarian</button>
-    <a asp-action="Index" class="btn btn-secondary">Back</a>
+
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" type="password" class="form-control" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Specialization" class="form-label"></label>
+        <input asp-for="Specialization" class="form-control" />
+        <span asp-validation-for="Specialization" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Biography" class="form-label"></label>
+        <textarea asp-for="Biography" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Biography" class="text-danger"></span>
+    </div>
+
+    <h4 class="mt-4">Weekly Working Hours</h4>
+    <p class="text-muted">Select working days and enter their start and end times.</p>
+
+    @for (var i = 0; i < Model.WorkingHours.Count; i++)
+    {
+        <div class="row align-items-center mb-2">
+            <input type="hidden" asp-for="WorkingHours[i].DayOfWeek" />
+
+            <div class="col-md-3">
+                <div class="form-check">
+                    <input asp-for="WorkingHours[i].IsWorkingDay" class="form-check-input" />
+                    <label class="form-check-label">
+                        @Model.WorkingHours[i].DayOfWeek
+                    </label>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Start</label>
+                <input type="time"
+                       name="WorkingHours[@i].StartTime"
+                       value="@Model.WorkingHours[i].StartTime.ToString(@"hh\:mm")"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">End</label>
+                <input type="time"
+                       name="WorkingHours[@i].EndTime"
+                       value="@Model.WorkingHours[i].EndTime.ToString(@"hh\:mm")"
+                       class="form-control" />
+            </div>
+        </div>
+    }
+
+    <button type="submit" class="btn btn-primary mt-3">Create Veterinarian</button>
+    <a asp-action="Index" class="btn btn-secondary mt-3">Back</a>
 </form>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
