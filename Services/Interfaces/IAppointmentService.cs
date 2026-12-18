@@ -13,4 +13,5 @@ public interface IAppointmentService
     Task<bool> IsSlotAvailableAsync(int veterinarianId, int serviceId, DateTime start, int? excludedAppointmentId = null);
     Task<(bool Success, string? Error, Appointment? Appointment)> CreateAsync(Appointment appointment);
     Task<bool> UpdateStatusAsync(int id, AppointmentStatus status);
+    Task<bool> UpdateExaminationNotesAsync(int appointmentId, int veterinarianId, string examinationNotes);
 }

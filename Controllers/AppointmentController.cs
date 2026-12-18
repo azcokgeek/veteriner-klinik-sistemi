@@ -130,6 +130,51 @@ public class AppointmentController : Controller
 
         return RedirectToAction(nameof(Index));
     }
+    
+    [Authorize(Roles = "Veterinarian")]
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> SaveExaminationNotes(
+    int id,
+    string examinationNotes)
+{
+    if (string.IsNullOrWhiteSpace(examinationNotes))
+    {
+        TempData["Error"] = "Examination notes cannot be empty.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    if (examinationNotes.Length > 2000)
+    {
+        TempData["Error"] = "Examination notes cannot exceed 2000 characters.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    var veterinarian = (await _appointmentService.GetVeterinariansAsync())
+        .FirstOrDefault(v => v.UserId == userId);
+
+    if (veterinarian == null)
+        return Forbid();
+
+    var success = await _appointmentService.UpdateExaminationNotesAsync(
+        id,
+        veterinarian.Id,
+        examinationNotes);
+
+    if (!success)
+    {
+        TempData["Error"] =
+            "The examination notes could not be saved. Check the appointment and its status.";
+    }
+    else
+    {
+        TempData["Success"] = "Examination notes saved successfully.";
+    }
+
+    return RedirectToAction(nameof(Index));
+}
 
     private async Task<bool> CanManageAppointment(int id)
     {

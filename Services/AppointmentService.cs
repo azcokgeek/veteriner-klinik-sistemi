@@ -117,4 +117,27 @@ public class AppointmentService : IAppointmentService
         await _context.SaveChangesAsync();
         return true;
     }
+    
+    public async Task<bool> UpdateExaminationNotesAsync(
+    int appointmentId,
+    int veterinarianId,
+    string examinationNotes)
+{
+    var appointment = await _context.Appointments
+        .FirstOrDefaultAsync(a =>
+            a.Id == appointmentId &&
+            a.VeterinarianId == veterinarianId);
+
+    if (appointment == null)
+        return false;
+
+    if (appointment.Status != AppointmentStatus.Confirmed)
+        return false;
+
+    appointment.ExaminationNotes = examinationNotes.Trim();
+
+    await _context.SaveChangesAsync();
+
+    return true;
+}
 }

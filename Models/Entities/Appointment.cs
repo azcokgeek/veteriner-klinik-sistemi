@@ -13,6 +13,9 @@ public class Appointment
     [StringLength(500)]
     public string? Notes { get; set; }
 
+    [StringLength(2000)]
+    public string? ExaminationNotes { get; set; }
+
     public AppointmentStatus Status { get; set; }
         = AppointmentStatus.Pending;
 
